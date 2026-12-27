@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LibFlow AI — Praktikum 1</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { opacity: 0.92; }
+    main {
+      max-width: 1100px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .meta-grid { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: #115e59;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="lib-title">LibFlow AI</h1>
+      <p id="campus-sub">Memuat konfigurasi...</p>
+    </div>
+    <button id="reset-btn" type="button">Reset Demo</button>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Konfigurasi Sistem</h2>
+      <div id="meta-info" class="meta-grid">Memuat...</div>
+    </section>
+
+    <section class="card">
+      <h2>Katalog Buku</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Rak</th><th>Tersedia</th></tr>
+        </thead>
+        <tbody id="books-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Ruang Rapat & Jadwal Terpakai</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Ruangan</th><th>Lantai</th><th>Kapasitas</th><th>Fasilitas</th></tr>
+        </thead>
+        <tbody id="rooms-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    async function loadDashboard() {
+      const [metaRes, stateRes] = await Promise.all([
+        fetch('/api/meta'),
+        fetch('/api/state')
+      ]);
+      const meta = await metaRes.json();
+      const state = await stateRes.json();
+
+      document.getElementById('lib-title').textContent = meta.library_name;
+      document.getElementById('campus-sub').textContent = meta.campus_name + ' — Fondasi Praktikum 1';
+      document.getElementById('meta-info').innerHTML = `
+        <span>Model: <strong>${meta.model}</strong></span>
+        <span>Max Steps: <strong>${meta.max_steps}</strong></span>
+        <span>Max Durasi Ruang: <strong>${meta.max_room_duration_hours} jam</strong></span>
+        <span>Anggota: <strong>${state.members.length}</strong></span>
+        <span>Pinjaman Aktif: <strong>${state.loans.length}</strong></span>
+        <span>Booking Ruang: <strong>${state.bookings.length}</strong></span>
+      `;
+
+      document.getElementById('books-body').innerHTML = state.books.map(b => `
+        <tr>
+          <td>${b.book_id}</td>
+          <td>${b.title}</td>
+          <td>${b.author}</td>
+          <td>${b.shelf_code}</td>
+          <td><span class="badge">${b.available_copies}/${b.total_copies}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('rooms-body').innerHTML = state.rooms.map(r => `
+        <tr>
+          <td>${r.room_id}</td>
+          <td>${r.name}</td>
+          <td>${r.floor}</td>
+          <td>${r.capacity} orang</td>
+          <td>${r.facilities}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', async () => {
+      await fetch('/api/reset-demo', { method: 'POST' });
+      await loadDashboard();
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>
