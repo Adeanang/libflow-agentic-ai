@@ -57,7 +57,3 @@ Repositori: `Adeanang/libflow-agentic-ai`
 
 ---
 
-## Catatan
-
-- Folder referensi `ref-libflow/`, lingkungan virtual `.venv/`, berkas database `*.db`, serta artefak cache/build (`__pycache__/`, `.pytest_cache/`, `*.egg-info/`, `output/`) dikecualikan dari repositori melalui `.gitignore`.
-- **Video Demo (Opsional)**: Tidak wajib dikirim apabila rubrik penilaian hanya meminta tautan repositori GitHub. Tambahkan tautan video demo di sini jika diperlukan.
