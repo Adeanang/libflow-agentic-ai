@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import uuid
 from app.db.database import get_connection
+from app.services.pdf_service import generate_booking_pdf, generate_loan_pdf
 
 
 class BusinessRuleError(Exception):
@@ -157,7 +158,7 @@ def borrow_book(nim: str, book_id: str, db_path: Path | None = None) -> dict:
             (book["book_id"],),
         )
         conn.commit()
-        return {
+        result = {
             "status": "BORROWED",
             "loan_id": loan_id,
             "nim": nim,
@@ -168,6 +169,8 @@ def borrow_book(nim: str, book_id: str, db_path: Path | None = None) -> dict:
             "due_date": due_date,
             "pdf_url": f"/pdfs/{pdf_filename}",
         }
+        generate_loan_pdf(result, filename=pdf_filename)
+        return result
     finally:
         conn.close()
 
@@ -345,7 +348,7 @@ def book_room(
             ),
         )
         conn.commit()
-        return {
+        result = {
             "status": "CONFIRMED",
             "booking_id": booking_id,
             "nim": nim,
@@ -359,6 +362,8 @@ def book_room(
             "purpose": purpose,
             "pdf_url": f"/pdfs/{pdf_filename}",
         }
+        generate_booking_pdf(result, filename=pdf_filename)
+        return result
     finally:
         conn.close()
 

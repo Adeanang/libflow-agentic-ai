@@ -21,7 +21,7 @@ async function fetchMeta() {
   const res = await fetch('/api/meta');
   const data = await res.json();
   document.getElementById('lib-title').textContent = data.library_name;
-  document.getElementById('campus-sub').textContent = `${data.campus_name} — Praktikum 2 (MCP + LangGraph + HITL)`;
+  document.getElementById('campus-sub').textContent = `${data.campus_name} — Praktikum 3 (MCP + LangGraph + HITL + ReportLab PDF)`;
   document.getElementById('meta-model').textContent = data.model;
 }
 
@@ -33,6 +33,7 @@ async function refreshState() {
   renderRoomsAndBookings();
   renderApprovals();
   renderFaults();
+  renderAuditLogs();
 }
 
 function renderMembers() {
@@ -95,13 +96,18 @@ function renderRoomsAndBookings() {
     return;
   }
   tbody.innerHTML = currentState.bookings
-    .map(bk => `
+    .map(bk => {
+      const pdfLink = bk.pdf_filename
+        ? ` · <a href="/pdfs/${encodeURIComponent(bk.pdf_filename)}" target="_blank" rel="noopener">PDF</a>`
+        : '';
+      return `
       <tr>
         <td>${escapeHtml(bk.room_name)}</td>
         <td>${escapeHtml(bk.booking_date)} · ${String(bk.start_hour).padStart(2, '0')}:00–${String(bk.end_hour).padStart(2, '0')}:00</td>
         <td>${escapeHtml(bk.member_name)}</td>
-        <td><span class="badge badge-ok">${escapeHtml(bk.status)}</span></td>
-      </tr>`)
+        <td><span class="badge badge-ok">${escapeHtml(bk.status)}</span>${pdfLink}</td>
+      </tr>`;
+    })
     .join('');
 }
 
@@ -168,6 +174,23 @@ function renderTrace(trace) {
       <strong>[${escapeHtml(s.phase)}]</strong> ${escapeHtml(s.title)}
       <span style="float:right;">${s.duration_ms != null ? `${s.duration_ms} ms` : ''}</span>
     </div>`)
+    .join('');
+}
+
+function renderAuditLogs() {
+  const container = document.getElementById('audit-logs-list');
+  if (!container) return;
+  const logs = currentState.audit_logs || [];
+  if (!logs.length) {
+    container.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Belum ada catatan audit.</p>`;
+    return;
+  }
+  container.innerHTML = logs
+    .map(l => `
+      <div style="padding:0.4rem 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:0.75rem;">
+        <div><strong>[${escapeHtml(l.actor)}]</strong> ${escapeHtml(l.event)}</div>
+        <span style="color:var(--muted); white-space:nowrap;">${escapeHtml(l.created_at)}</span>
+      </div>`)
     .join('');
 }
 
@@ -248,7 +271,14 @@ async function sendMessage(e) {
       if (finalData.pending_approval) {
         extra = `\n\n[Menunggu izin Pustakawan: ${finalData.pending_approval.approval_id}]`;
       }
-      document.getElementById(bodyId).textContent = (finalData.answer || 'Selesai.') + extra;
+      const bodyEl = document.getElementById(bodyId);
+      bodyEl.textContent = (finalData.answer || 'Selesai.') + extra;
+      if (Array.isArray(finalData.pdf_urls) && finalData.pdf_urls.length) {
+        const links = finalData.pdf_urls
+          .map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" style="margin-right:0.75rem;">Unduh PDF (${escapeHtml(u.split('/').pop())})</a>`)
+          .join('');
+        bodyEl.insertAdjacentHTML('afterend', `<div style="margin-top:0.5rem; font-size:0.85rem;">${links}</div>`);
+      }
       renderTrace(finalData.trace);
       await refreshState();
     }

@@ -13,6 +13,7 @@ from app.agent.graph import run_library_agent
 from app.config import get_settings
 from app.db.seed import seed_db
 from app.services import library_service
+from app.services.pdf_service import resolve_pdf_path
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
@@ -37,7 +38,18 @@ settings.pdf_full_dir.mkdir(parents=True, exist_ok=True)
 WEB_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
-app.mount("/pdfs", StaticFiles(directory=str(settings.pdf_full_dir)), name="pdfs")
+
+
+@app.get("/pdfs/{filename}")
+def get_pdf(filename: str):
+    """Unduh dokumen PDF bukti transaksi (LN-*.pdf / BKNG-*.pdf) secara aman."""
+    try:
+        pdf_path = resolve_pdf_path(filename)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokumen PDF tidak valid.")
+    if not pdf_path.is_file():
+        raise HTTPException(status_code=404, detail="Dokumen PDF tidak ditemukan.")
+    return FileResponse(path=pdf_path, media_type="application/pdf", filename=pdf_path.name)
 
 
 class AgentRequest(BaseModel):
