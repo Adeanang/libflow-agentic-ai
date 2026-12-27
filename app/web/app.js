@@ -17,11 +17,17 @@ function switchTab(tab) {
   }
 }
 
+function useQuickPrompt(text) {
+  const input = document.getElementById('chat-input');
+  input.value = text;
+  input.focus();
+}
+
 async function fetchMeta() {
   const res = await fetch('/api/meta');
   const data = await res.json();
-  document.getElementById('lib-title').textContent = data.library_name;
-  document.getElementById('campus-sub').textContent = `${data.campus_name} — Praktikum 3 (MCP + LangGraph + HITL + ReportLab PDF)`;
+  document.getElementById('lib-title').textContent = 'LibFlow';
+  document.getElementById('campus-sub').textContent = data.campus_name || 'Universitas Harkat Negeri';
   document.getElementById('meta-model').textContent = data.model;
 }
 
@@ -63,31 +69,35 @@ function renderBooks() {
   document.getElementById('catalog-fault-indicator').classList.toggle('hidden', !currentState.catalog_fault);
   const tbody = document.getElementById('books-tbody');
   if (currentState.catalog_fault) {
-    tbody.innerHTML = `<tr><td colspan="5" style="color:#991b1b;">API katalog sedang tidak tersedia.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--err-text);">API katalog sedang tidak tersedia.</td></tr>`;
     return;
   }
   tbody.innerHTML = currentState.books
     .map(b => `
       <tr>
-        <td>${escapeHtml(b.book_id)}</td>
-        <td>${escapeHtml(b.title)}</td>
-        <td>${escapeHtml(b.author)}</td>
+        <td><strong>${escapeHtml(b.book_id)}</strong></td>
+        <td>
+          <div>${escapeHtml(b.title)}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(b.author)}</div>
+        </td>
         <td>${escapeHtml(b.shelf_code)}</td>
-        <td><span class="badge ${b.available_copies > 0 ? 'badge-ok' : 'badge-err'}">${b.available_copies}/${b.total_copies}</span></td>
+        <td><span class="badge ${b.available_copies > 0 ? 'badge-ok' : 'badge-err'}">${b.available_copies}/${b.total_copies} Tersedia</span></td>
       </tr>`)
     .join('');
 }
 
 function renderRoomsAndBookings() {
-  document.getElementById('rooms-tbody').innerHTML = currentState.rooms
+  const roomsGrid = document.getElementById('rooms-grid');
+  roomsGrid.innerHTML = currentState.rooms
     .map(r => `
-      <tr>
-        <td>${escapeHtml(r.room_id)}</td>
-        <td>${escapeHtml(r.name)}</td>
-        <td>${escapeHtml(r.floor)}</td>
-        <td>${r.capacity} orang</td>
-        <td>${escapeHtml(r.facilities)}</td>
-      </tr>`)
+      <div class="room-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <h3>${escapeHtml(r.name)}</h3>
+          <span class="badge badge-ok">${escapeHtml(r.room_id)}</span>
+        </div>
+        <p>${escapeHtml(r.floor)} · Kapasitas ${r.capacity} orang</p>
+        <p>${escapeHtml(r.facilities)}</p>
+      </div>`)
     .join('');
 
   const tbody = document.getElementById('bookings-tbody');
@@ -98,7 +108,7 @@ function renderRoomsAndBookings() {
   tbody.innerHTML = currentState.bookings
     .map(bk => {
       const pdfLink = bk.pdf_filename
-        ? ` · <a href="/pdfs/${encodeURIComponent(bk.pdf_filename)}" target="_blank" rel="noopener">PDF</a>`
+        ? ` · <a class="pdf-link" href="/pdfs/${encodeURIComponent(bk.pdf_filename)}" target="_blank" rel="noopener">Unduh PDF</a>`
         : '';
       return `
       <tr>
@@ -119,7 +129,7 @@ function renderApprovals() {
 
   const container = document.getElementById('approvals-list');
   if (!currentState.approvals.length) {
-    container.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Tidak ada antrian.</p>`;
+    container.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Tidak ada antrian persetujuan.</p>`;
     return;
   }
   container.innerHTML = currentState.approvals
@@ -164,16 +174,19 @@ function renderFaults() {
 function renderTrace(trace) {
   if (!trace) return;
   document.getElementById('trace-summary').innerHTML = `
-    <span>Latensi: <strong>${Math.round(trace.total_latency_ms)} ms</strong></span>
-    <span>Token: <strong>${trace.total_tokens}</strong></span>
-    <span>Tool calls: <strong>${trace.tool_calls}</strong></span>
-    <span>Retries: <strong>${trace.retries}</strong></span>
+    <div class="metric-card"><div class="metric-label">Latensi</div><div class="metric-value">${Math.round(trace.total_latency_ms)} ms</div></div>
+    <div class="metric-card"><div class="metric-label">Token</div><div class="metric-value">${trace.total_tokens}</div></div>
+    <div class="metric-card"><div class="metric-label">Tool MCP</div><div class="metric-value">${trace.tool_calls}</div></div>
+    <div class="metric-card"><div class="metric-label">Retry</div><div class="metric-value">${trace.retries}</div></div>
   `;
   document.getElementById('trace-timeline').innerHTML = trace.steps
-    .map(s => `<div style="padding:0.35rem 0; border-bottom:1px solid var(--border);">
-      <strong>[${escapeHtml(s.phase)}]</strong> ${escapeHtml(s.title)}
-      <span style="float:right;">${s.duration_ms != null ? `${s.duration_ms} ms` : ''}</span>
-    </div>`)
+    .map(s => {
+      const toolTag = s.tool ? `<span class="tool-tag">${escapeHtml(s.tool)}</span>` : '';
+      return `<div style="padding:0.45rem 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:0.5rem;">
+        <div><strong>[${escapeHtml(s.phase)}]</strong> ${escapeHtml(s.title)} ${toolTag}</div>
+        <span style="white-space:nowrap;">${s.duration_ms != null ? `${s.duration_ms} ms` : '-'}</span>
+      </div>`;
+    })
     .join('');
 }
 
@@ -195,9 +208,54 @@ function renderAuditLogs() {
 }
 
 function buildStepsHtml(steps, activeLabel = null) {
-  const items = steps.map(s => `<li>[${escapeHtml(s.status)}] ${escapeHtml(s.title)}</li>`);
-  if (activeLabel) items.push(`<li>⏳ ${escapeHtml(activeLabel)}</li>`);
-  return `<ul class="steps-list">${items.join('')}</ul>`;
+  const summaryLabel = activeLabel
+    ? `⏳ ${escapeHtml(activeLabel)} (${steps.length} langkah)`
+    : `✓ ${steps.length} langkah eksekusi selesai`;
+  const items = steps.map(s => {
+    const icon = s.status === 'done' ? '✓' : s.status === 'error' ? '✕' : '•';
+    const toolHtml = s.tool ? `<span class="tool-tag">${escapeHtml(s.tool)}</span>` : '';
+    const durHtml = s.duration_ms != null ? `<span>${s.duration_ms} ms</span>` : '';
+    return `<li class="step-item">
+      <span>${icon} ${escapeHtml(s.title)}</span>
+      <span class="step-meta">${toolHtml}${durHtml}</span>
+    </li>`;
+  });
+  if (activeLabel) {
+    items.push(`<li class="step-item"><span>⏳ ${escapeHtml(activeLabel)}</span></li>`);
+  }
+  return `<details class="step-details"${activeLabel ? ' open' : ''}>
+    <summary>${summaryLabel}</summary>
+    <ul class="steps-list">${items.join('')}</ul>
+  </details>`;
+}
+
+function formatAnswerHtml(text) {
+  const lines = String(text || '').split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line.trim().startsWith('|') && i + 1 < lines.length && lines[i + 1].includes('---')) {
+      const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = parseRow(line);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        bodyRows.push(parseRow(lines[i]));
+        i++;
+      }
+      out.push(
+        `<table><thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>` +
+        `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+      );
+      continue;
+    }
+    if (line.trim()) {
+      out.push(`<p>${escapeHtml(line)}</p>`);
+    }
+    i++;
+  }
+  return out.join('') || '<p>Selesai.</p>';
 }
 
 async function sendMessage(e) {
@@ -220,8 +278,9 @@ async function sendMessage(e) {
   chatLog.innerHTML += `
     <div class="msg-agent">
       <div id="${stepsId}">${buildStepsHtml([], 'Memulai...')}</div>
-      <div id="${bodyId}" style="margin-top:0.6rem; white-space:pre-wrap;"></div>
+      <div id="${bodyId}" class="answer-body"></div>
     </div>`;
+  chatLog.scrollTop = chatLog.scrollHeight;
 
   input.value = '';
   btn.disabled = true;
@@ -272,15 +331,20 @@ async function sendMessage(e) {
         extra = `\n\n[Menunggu izin Pustakawan: ${finalData.pending_approval.approval_id}]`;
       }
       const bodyEl = document.getElementById(bodyId);
-      bodyEl.textContent = (finalData.answer || 'Selesai.') + extra;
+      bodyEl.innerHTML = formatAnswerHtml((finalData.answer || 'Selesai.') + extra);
       if (Array.isArray(finalData.pdf_urls) && finalData.pdf_urls.length) {
-        const links = finalData.pdf_urls
-          .map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" style="margin-right:0.75rem;">Unduh PDF (${escapeHtml(u.split('/').pop())})</a>`)
+        const actions = finalData.pdf_urls
+          .map(u => {
+            const name = u.split('/').pop();
+            return `<a class="pdf-btn" href="${escapeHtml(u)}" target="_blank" rel="noopener">Unduh PDF Bukti</a>
+                    <a class="pdf-link" href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`;
+          })
           .join('');
-        bodyEl.insertAdjacentHTML('afterend', `<div style="margin-top:0.5rem; font-size:0.85rem;">${links}</div>`);
+        bodyEl.insertAdjacentHTML('afterend', `<div class="pdf-actions">${actions}</div>`);
       }
       renderTrace(finalData.trace);
       await refreshState();
+      chatLog.scrollTop = chatLog.scrollHeight;
     }
   } catch (err) {
     document.getElementById(bodyId).textContent = `Gagal menghubungi server: ${err}`;
