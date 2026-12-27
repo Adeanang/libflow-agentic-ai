@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LibFlow AI — Praktikum 1</title>
+  <title>LibFlow AI — Perpustakaan Universitas Harkat Negeri</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -23,51 +23,67 @@
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
+      flex-wrap: wrap;
     }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    header p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
-    button {
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--muted); }
+    .nav-tabs { display: flex; gap: 0.4rem; background: #eef2f6; padding: 0.25rem; border-radius: 999px; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .btn-primary {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 0.5rem 0.9rem;
+      padding: 0.45rem 0.9rem;
       cursor: pointer;
       font-weight: 600;
+      font-size: 0.84rem;
     }
-    button:hover { opacity: 0.92; }
-    main {
-      max-width: 1100px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-      display: grid;
-      gap: 1.25rem;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.25rem;
-    }
-    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    .meta-grid { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--muted); }
-    .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: #ccfbf1;
-      color: #115e59;
-      font-size: 0.78rem;
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
       font-weight: 600;
+      font-size: 0.84rem;
     }
+    main { max-width: 1100px; margin: 1.25rem auto; padding: 0 1rem; display: grid; gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-ok { background: #ccfbf1; color: #115e59; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-err { background: #fee2e2; color: #991b1b; }
+    .chat-log { display: grid; gap: 0.85rem; max-height: 58vh; overflow-y: auto; padding-right: 0.25rem; }
+    .msg-user { justify-self: end; background: #0f172a; color: #fff; padding: 0.6rem 0.9rem; border-radius: 12px 12px 2px 12px; max-width: 80%; font-size: 0.9rem; }
+    .msg-agent { background: #f8fafc; border: 1px solid var(--border); padding: 0.75rem 0.95rem; border-radius: 10px; font-size: 0.9rem; }
+    .chat-form { display: flex; gap: 0.5rem; margin-top: 0.85rem; }
+    .chat-form input { flex: 1; padding: 0.55rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+    .steps-list { list-style: none; padding: 0; margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); display: grid; gap: 0.25rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.82rem; color: var(--muted); align-items: center; }
+    select { padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
@@ -76,83 +92,75 @@
       <h1 id="lib-title">LibFlow AI</h1>
       <p id="campus-sub">Memuat konfigurasi...</p>
     </div>
-    <button id="reset-btn" type="button">Reset Demo</button>
+    <div class="nav-tabs">
+      <button id="btn-tab-chat" class="tab-btn active" type="button" onclick="switchTab('chat')">Agen Chat</button>
+      <button id="btn-tab-katalog" class="tab-btn" type="button" onclick="switchTab('katalog')">Katalog & Ruang</button>
+      <button id="btn-tab-tower" class="tab-btn" type="button" onclick="switchTab('tower')">Control Tower <span id="pending-badge" class="badge badge-warn hidden">0</span></button>
+    </div>
+    <button id="reset-btn" class="btn-secondary" type="button" onclick="resetDemo()">Reset Demo</button>
   </header>
 
   <main>
-    <section class="card">
-      <h2>Konfigurasi Sistem</h2>
-      <div id="meta-info" class="meta-grid">Memuat...</div>
+    <section class="card meta-bar">
+      <span>Model: <strong id="meta-model">-</strong></span>
+      <span>Mahasiswa: <select id="member-select"></select></span>
+      <span id="member-status-pill"></span>
     </section>
 
-    <section class="card">
-      <h2>Katalog Buku</h2>
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Rak</th><th>Tersedia</th></tr>
-        </thead>
-        <tbody id="books-body"></tbody>
-      </table>
+    <section id="view-chat" class="card">
+      <h2>Asisten Otonom Perpustakaan (LangGraph + DeepSeek)</h2>
+      <div id="chat-log" class="chat-log">
+        <div id="welcome-state" style="color: var(--muted); font-size: 0.88rem;">
+          Pilih mahasiswa di atas lalu tanyakan ketersediaan buku, peminjaman, atau booking ruang rapat.
+        </div>
+      </div>
+      <form id="chat-form" class="chat-form" onsubmit="sendMessage(event)">
+        <input id="chat-input" type="text" placeholder="Contoh: Pinjamkan buku BK-001 atau cek ruang RM-A besok jam 09-11..." required />
+        <button id="send-btn" class="btn-primary" type="submit">Kirim</button>
+      </form>
     </section>
 
-    <section class="card">
-      <h2>Ruang Rapat & Jadwal Terpakai</h2>
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Ruangan</th><th>Lantai</th><th>Kapasitas</th><th>Fasilitas</th></tr>
-        </thead>
-        <tbody id="rooms-body"></tbody>
-      </table>
+    <section id="view-katalog" class="hidden" style="display: grid; gap: 1rem;">
+      <div class="card">
+        <h2>Katalog Buku <span id="catalog-fault-indicator" class="badge badge-err hidden">Gangguan API</span></h2>
+        <table>
+          <thead><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Rak</th><th>Tersedia</th></tr></thead>
+          <tbody id="books-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Ruang Rapat & Jadwal Terpakai</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Ruangan</th><th>Lantai</th><th>Kapasitas</th><th>Fasilitas</th></tr></thead>
+          <tbody id="rooms-tbody"></tbody>
+        </table>
+        <h3 style="margin: 1rem 0 0.5rem; font-size: 0.92rem;">Jadwal Booking</h3>
+        <table>
+          <thead><tr><th>Ruangan</th><th>Waktu</th><th>Pemesan</th><th>Status</th></tr></thead>
+          <tbody id="bookings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-tower" class="hidden" style="display: grid; gap: 1rem;">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Antrian Persetujuan Pustakawan (HITL)</h2>
+          <div id="approvals-list">Memuat...</div>
+        </div>
+        <div class="card">
+          <h2>Simulasi Gangguan Layanan (Faults)</h2>
+          <div id="faults-list">Memuat...</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Jejak Eksekusi Agen Terakhir</h2>
+        <div id="trace-summary" class="meta-bar" style="margin-bottom: 0.5rem;"></div>
+        <div id="trace-timeline" style="font-size: 0.84rem; color: var(--muted);">Belum ada eksekusi agen.</div>
+      </div>
     </section>
   </main>
 
-  <script>
-    async function loadDashboard() {
-      const [metaRes, stateRes] = await Promise.all([
-        fetch('/api/meta'),
-        fetch('/api/state')
-      ]);
-      const meta = await metaRes.json();
-      const state = await stateRes.json();
-
-      document.getElementById('lib-title').textContent = meta.library_name;
-      document.getElementById('campus-sub').textContent = meta.campus_name + ' — Fondasi Praktikum 1';
-      document.getElementById('meta-info').innerHTML = `
-        <span>Model: <strong>${meta.model}</strong></span>
-        <span>Max Steps: <strong>${meta.max_steps}</strong></span>
-        <span>Max Durasi Ruang: <strong>${meta.max_room_duration_hours} jam</strong></span>
-        <span>Anggota: <strong>${state.members.length}</strong></span>
-        <span>Pinjaman Aktif: <strong>${state.loans.length}</strong></span>
-        <span>Booking Ruang: <strong>${state.bookings.length}</strong></span>
-      `;
-
-      document.getElementById('books-body').innerHTML = state.books.map(b => `
-        <tr>
-          <td>${b.book_id}</td>
-          <td>${b.title}</td>
-          <td>${b.author}</td>
-          <td>${b.shelf_code}</td>
-          <td><span class="badge">${b.available_copies}/${b.total_copies}</span></td>
-        </tr>
-      `).join('');
-
-      document.getElementById('rooms-body').innerHTML = state.rooms.map(r => `
-        <tr>
-          <td>${r.room_id}</td>
-          <td>${r.name}</td>
-          <td>${r.floor}</td>
-          <td>${r.capacity} orang</td>
-          <td>${r.facilities}</td>
-        </tr>
-      `).join('');
-    }
-
-    document.getElementById('reset-btn').addEventListener('click', async () => {
-      await fetch('/api/reset-demo', { method: 'POST' });
-      await loadDashboard();
-    });
-
-    loadDashboard();
-  </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

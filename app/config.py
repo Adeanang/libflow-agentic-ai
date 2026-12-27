@@ -50,6 +50,10 @@ class Settings(BaseSettings):
         p = Path(self.pdf_output_dir)
         return p if p.is_absolute() else BASE_DIR / p
 
+    @property
+    def policy_dir(self) -> Path:
+        return BASE_DIR / "data" / "policy"
+
 
 @lru_cache
 def get_settings() -> Settings:
