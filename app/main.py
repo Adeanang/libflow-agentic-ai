@@ -36,8 +36,11 @@ app = FastAPI(
 settings = get_settings()
 settings.pdf_full_dir.mkdir(parents=True, exist_ok=True)
 WEB_DIR.mkdir(parents=True, exist_ok=True)
+ASSETS_DIR = WEB_DIR / "assets"
+ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
 @app.get("/pdfs/{filename}")

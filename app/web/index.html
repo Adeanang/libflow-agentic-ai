@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LibFlow AI — Perpustakaan Universitas Harkat Negeri</title>
+  <link rel="icon" type="image/png" href="/assets/hn.png" />
   <style>
     :root {
       --bg: #faf7f2;
@@ -49,14 +50,21 @@
       gap: 0.65rem;
     }
     .brand-mark {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 9px;
-      background: var(--accent);
-      color: #fff;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
     .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
     .brand p { margin: 0; font-size: 0.76rem; color: var(--muted); }
@@ -156,11 +164,16 @@
       height: 52px;
       margin: 0 auto 0.9rem;
       border-radius: 14px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--surface);
       display: grid;
       place-items: center;
       border: 1px solid var(--border);
+    }
+    .welcome-icon img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: block;
     }
     .welcome-state h2 {
       justify-content: center;
@@ -379,11 +392,8 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
+      <div class="brand-mark">
+        <img src="/assets/hn.png" alt="Logo Universitas Harkat Negeri" />
       </div>
       <div>
         <h1 id="lib-title">LibFlow</h1>
@@ -406,10 +416,8 @@
     <section id="view-chat" class="card chat-shell">
       <div id="chat-log" class="chat-log">
         <div id="welcome-state" class="welcome-state">
-          <div class="welcome-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 3l1.9 3.9L18 8.8l-3 2.9.7 4.1L12 13.8l-3.7 2 .7-4.1-3-2.9 4.1-1.9L12 3z"></path>
-            </svg>
+          <div class="welcome-icon">
+            <img src="/assets/hn.png" alt="Logo Universitas Harkat Negeri" />
           </div>
           <h2>Ada yang bisa dibantu?</h2>
           <p>Pinjam buku atau pesan ruang rapat perpustakaan.</p>
